@@ -211,8 +211,16 @@
         }
       }
 
+      // Set when we have something more useful to say than the progress text
+      // (slow connection, or the site failed to load).
+      var statusLocked = false;
+      function lockStatus(text) {
+        statusLocked = true;
+        if (statusEl) statusEl.innerText = text;
+      }
+
       function updateStatus(pct) {
-        if (!statusEl) return;
+        if (!statusEl || statusLocked) return;
         if (pct < 40)      statusEl.innerText = 'INITIALIZING SYSTEMS...';
         else if (pct < 70) statusEl.innerText = 'LOADING 3D ENGINE & ASSETS...';
         else if (pct < 95) statusEl.innerText = 'PREPARING INTERFACE...';
@@ -280,14 +288,22 @@
         if (!rafId) rafId = requestAnimationFrame(tick);
       };
 
-      // ── Safety net: never trap the user indefinitely ─────────────────
+      // ── Safety net ────────────────────────────────────────────────────
+      // Never lift the loader while the page behind it is still empty: on a slow
+      // connection that just shows a blank screen. Say what is happening instead.
       setTimeout(function () {
-        if (!isReactReady) {
-          isReactReady = true;
-          setTarget(100);
-          if (!rafId) rafId = requestAnimationFrame(tick);
-        }
+        if (!isReactReady) lockStatus('SLOW CONNECTION, STILL LOADING...');
       }, 10000);
+
+      // If the site's script fails to download or crashes before it starts, say so
+      // rather than spinning forever. Errors after startup are ignored.
+      window.addEventListener('error', function (event) {
+        if (isReactReady) return;
+        var target = event.target;
+        var scriptFailed = target && target.tagName === 'SCRIPT';
+        var crashed = target === window;
+        if (scriptFailed || crashed) lockStatus('COULD NOT LOAD THE SITE. PLEASE REFRESH.');
+      }, true);
     })();
   </script>
   <div id="root"></div>

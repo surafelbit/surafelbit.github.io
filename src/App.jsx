@@ -1,58 +1,27 @@
-import React, { useRef, useMemo, useState, useEffect, useCallback } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
-import { Points, PointMaterial } from '@react-three/drei'
+import React, { lazy, Suspense, useRef, useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import VariableProximity from './VariableProximity'
 import SplitText from './SplitText'
 import PageTurnTransition from './PageTurnTransition'
 import ProjectDetailPage from './ProjectDetailPage'
 
-// 3D Particle Field inspired by image #2 & #3
-function ParticleField() {
-  const ref = useRef()
-
-  // Generate 2,000 random 3D particle positions
-  const sphereParticles = useMemo(() => {
-    const positions = new Float32Array(2000 * 3)
-    for (let i = 0; i < 2000; i++) {
-      const u = Math.random()
-      const v = Math.random()
-      const theta = u * 2.0 * Math.PI
-      const phi = Math.acos(2.0 * v - 1.0)
-      const r = 2.5 + Math.random() * 1.5 // Radius range
-
-      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta)
-      positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta)
-      positions[i * 3 + 2] = r * Math.cos(phi)
-    }
-    return positions
-  }, [])
-
-  // Slowly rotate the particle cloud
-  useFrame((state, delta) => {
-    ref.current.rotation.x -= delta * 0.05
-    ref.current.rotation.y -= delta * 0.08
-  })
-
-  return (
-    <group rotation={[0, 0, Math.PI / 4]}>
-      <Points ref={ref} positions={sphereParticles} stride={3} frustumCulled={false}>
-        <PointMaterial
-          transparent
-          color="#ff6b2b"
-          size={0.03}
-          sizeAttenuation={true}
-          depthWrite={false}
-          opacity={0.6}
-        />
-      </Points>
-    </group>
-  )
-}
-
+// The 3D particle background (three.js) is the heaviest part of the site, so it
+// loads separately and fades in once ready instead of blocking the first paint.
+const ParticleBackground = lazy(() => import('./ParticleBackground'))
 
 
 const FEATURED_PROJECTS = [
+  {
+    id: 7,
+    title: "Nedajie — Gas Theft Control System",
+    subtitle: "Best Graduation Project of the Year",
+    role: "Full-Stack Fuel Management System",
+    description: "Engineered a robust full-stack fuel management system to eliminate fuel theft through real-time distribution tracking. Integrated QR-code scanning to verify driver identity, validate allowances, and securely deduct quotas.",
+    stack: ["Flutter", "Node.js", "MongoDB", "React.js"],
+    link: "https://github.com/surafelbit",
+    accent: "#ff6b2b",
+    image: null
+  },
   {
     id: 0,
     title: "Yegna Taxi — Digital Transit Fare",
@@ -64,6 +33,17 @@ const FEATURED_PROJECTS = [
     liveUrl: "https://yegnataxi-2.onrender.com",
     accent: "#ff6b2b",
     image: "/Screenshot 2026-07-27 165517.png"
+  },
+  {
+    id: 8,
+    title: "eVerify — Receipt Verification Platform",
+    subtitle: "Fraud-Prevention Platform",
+    role: "Full-Stack Web & Mobile Application",
+    description: "Built a fraud-prevention platform that checks bank receipts against bank records and blocks fake payments.",
+    stack: ["React", "Node.js", "Firebase", "Flutter"],
+    link: "https://github.com/surafelbit",
+    accent: "#ff6b2b",
+    image: null
   },
   {
     id: 1,
@@ -175,13 +155,9 @@ export default function App() {
     <div style={{ width: '100%', minHeight: '100vh', position: 'relative' }}>
 
       {/* --- 3D CANVAS BACKGROUND --- */}
-      <Canvas
-        camera={{ position: [0, 0, 5], fov: 60 }}
-        style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0, pointerEvents: 'none' }}
-      >
-        <ambientLight intensity={0.5} />
-        <ParticleField />
-      </Canvas>
+      <Suspense fallback={null}>
+        <ParticleBackground />
+      </Suspense>
 
       {/* --- NAVIGATION HEADER --- */}
       <nav className="nav-header">
@@ -519,6 +495,26 @@ export default function App() {
           <div className="timeline-line" />
 
           {[
+            {
+              type: 'work',
+              period: '08/2026 – Present',
+              role: 'Researcher & QA Analyst (Remote)',
+              company: 'Qubos LLC',
+              location: 'New York, USA',
+              description: 'Test the quality of websites and mobile apps in production, and conduct research to provide suggestions for business and website design.',
+              tags: ['QA Testing', 'Research', 'Web & Mobile', 'Design Feedback'],
+              highlight: false,
+            },
+            {
+              type: 'work',
+              period: '08/2026 – 12/2026',
+              role: 'Software Engineer',
+              company: 'Ereceipt Software',
+              location: 'Addis Ababa, Ethiopia',
+              description: 'Developed and maintained full-stack applications using React.js, Node.js, Express.js, and Firebase. Managed cloud deployments, CI/CD pipelines, databases, and application performance.',
+              tags: ['React.js', 'Node.js', 'Express.js', 'Firebase', 'CI/CD'],
+              highlight: false,
+            },
             {
               type: 'work',
               period: '07/2025 – 01/2026',
